@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: hospital_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       hospitaldb
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # optional seed
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hospitaldb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hospital_net
+
+  # ── Spring Boot App ───────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hospital_app
+    restart: unless-stopped
+    environment:
+      DB_HOST:          db
+      DB_PORT:          5432
+      DB_NAME:          hospitaldb
+      DB_USER:          postgres
+      DB_PASSWORD:      postgres
+      JWT_SECRET:       "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
+      TWILIO_ENABLED:   "false"   # set to "true" and add credentials for SMS
+      # TWILIO_ACCOUNT_SID: ACxxxx
+      # TWILIO_AUTH_TOKEN:  xxxx
+      # TWILIO_PHONE_NUMBER: +1xxxxxxxxxx
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - hospital_net
+
+  # ── pgAdmin (optional GUI for the DB) ─────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: hospital_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL:    admin@hospital.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - hospital_net
+    profiles:
+      - tools   # only starts with: docker compose --profile tools up
+
+volumes:
+  postgres_data:
+
+networks:
+  hospital_net:
+    driver: bridge
