@@ -225,18 +225,7 @@ hms-selenium/target/surefire-reports/index.html
 
 ---
 
-## 🐳 Running with Docker (Optional)
 
-Instead of Steps 2–4, you can use Docker:
-
-```bash
-cd hospital-management
-docker compose up --build
-```
-
-This starts PostgreSQL + Spring Boot automatically. Then run the frontend separately (Step 5).
-
----
 
 ## 📖 API Documentation
 
