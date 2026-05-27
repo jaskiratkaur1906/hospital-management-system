@@ -73,13 +73,13 @@ mvn test -Dtest=DoctorAvailabilityTest
 In `AppointmentBookingTest.java`, update these lines to match names in your system:
 
 ```java
-apptPage.selectPatientInForm("Sarah");   // ← change to your patient's first name
-apptPage.selectDoctorInForm("Smith");    // ← change to your doctor's last name
+apptPage.selectPatientInForm("Jas");   // ← change to your patient's first name
+apptPage.selectDoctorInForm("Priya");    // ← change to your doctor's last name
 ```
 
 Same in `PatientHistoryTest.java`:
 ```java
-historyPage.selectPatient("Sarah");      // ← change to your patient's first name
+historyPage.selectPatient("Jas");      // ← change to your patient's first name
 ```
 
 ---
